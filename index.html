@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BismarckCode — копирайтер и редактор Telegram-каналов, любые работы с текстом</title>
+<meta name="description" content="Работаю с Telegram-каналами: пишу посты по вашим идеям и в вашей интонации, веду каналы. Беру любую работу с текстом: редактура, рерайт, перевод с помощью ИИ с ручной вычиткой, статьи, сценарии.">
+<meta property="og:title" content="BismarckCode — тексты по вашим идеям">
+<meta property="og:description" content="Посты для Telegram-каналов по вашим идеям, ведение каналов и любая работа с текстом, включая перевод с помощью ИИ.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F2F4F7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --bg:#F2F4F7;--surface:#FFFFFF;--ink:#0B1F36;--muted:#51627A;--line:#D3DAE4;
+  --accent:#C0392B;--accent-ink:#FFFFFF;--accent-soft:#F7E3E0;--tg:#E8F0FA;--mine:#DCEBFB;
+  --shadow:0 30px 70px -36px rgba(11,31,54,.5);
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --body:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --grain:.06;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1B2E;--surface:#10263F;--ink:#E9EEF5;--muted:#9AABC1;--line:#1F3856;
+    --accent:#F0604D;--accent-ink:#1A0A07;--accent-soft:#3A2232;--tg:#173352;--mine:#1C3E63;
+    --shadow:0 30px 70px -30px rgba(0,0,0,.7);--grain:.04;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1B2E;--surface:#10263F;--ink:#E9EEF5;--muted:#9AABC1;--line:#1F3856;
+  --accent:#F0604D;--accent-ink:#1A0A07;--accent-soft:#3A2232;--tg:#173352;--mine:#1C3E63;
+  --shadow:0 30px 70px -30px rgba(0,0,0,.7);--grain:.04;color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 84px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+/* paper grain, fixed and non-interactive */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:var(--grain);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+::selection{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:66px;gap:14px}
+.logo{font:700 16px var(--display);text-decoration:none;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 14px var(--display);font-style:normal}
+.logo span{font-weight:500;color:var(--accent)}
+nav{display:flex;gap:4px;font-size:15px;font-weight:600}
+nav a{text-decoration:none;color:var(--muted);padding:8px 12px;border-radius:999px;transition:background .2s,color .2s}
+nav a:hover{color:var(--ink);background:var(--surface)}
+.tools{display:flex;gap:10px;align-items:center}
+.theme{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .3s}
+.theme:hover{transform:rotate(180deg)}
+.theme svg{width:18px;height:18px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;text-decoration:none;transition:transform .2s,box-shadow .2s;box-shadow:0 10px 24px -14px var(--accent)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px -14px var(--accent)}
+.btn:active{transform:translateY(0)}
+.btn svg{width:17px;height:17px;flex:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--surface)}
+.mnav{display:none}
+@media(max-width:900px){
+  nav{display:none}
+  .mnav{display:flex;gap:6px;overflow-x:auto;padding:0 22px 12px;scrollbar-width:none;font-size:14px;font-weight:600}
+  .mnav::-webkit-scrollbar{display:none}
+  .mnav a{flex:none;text-decoration:none;color:var(--muted);padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+}
+@media(max-width:420px){.bar .btn{padding:11px 16px}}
+
+/* shared */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.eyebrow::before{content:"";width:22px;height:2px;background:currentColor}
+h2{font:700 clamp(26px,3.6vw,40px)/1.12 var(--display);letter-spacing:-.035em;margin:0}
+h2 em,h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--muted);margin:16px 0 0;max-width:24em;font-size:17px}
+section{padding:96px 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:56px}
+.split>div:first-child{align-self:start;position:sticky;top:110px}
+@media(max-width:900px){.split{grid-template-columns:1fr;gap:30px}.split>div:first-child{position:static}section{padding:68px 0}}
+
+/* hero */
+.hero-bg{position:relative;overflow:hidden}
+.hero-bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 75% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 75% 40%,#000 20%,transparent 75%);pointer-events:none}
+.hero{position:relative;padding:72px 0 88px;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 11px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:24px;background:var(--surface)}
+.tag b{width:8px;height:8px;border-radius:50%;background:#2FA86B;box-shadow:0 0 0 4px color-mix(in srgb,#2FA86B 22%,transparent)}
+.hero h1{font:700 clamp(32px,5.4vw,60px)/1.05 var(--display);letter-spacing:-.045em;margin:0 0 24px}
+.hero h1 .mark{position:relative;white-space:nowrap;isolation:isolate}
+.hero h1 .mark::after{content:"";position:absolute;left:-2%;right:-2%;bottom:.04em;height:.34em;background:var(--accent);opacity:.2;border-radius:4px;z-index:-1;transform-origin:left;animation:mark .9s .5s cubic-bezier(.6,0,.2,1) both}
+@keyframes mark{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:31em;margin:0 0 34px}
+.hero p.lead strong{color:var(--ink);font-weight:700}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px;padding:0;list-style:none}
+.chips li{font-size:14px;font-weight:600;padding:6px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:44px;padding:44px 0 64px}}
+
+/* telegram chat mock: idea in, post out */
+.tg{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);transform:rotate(1.2deg)}
+.tg-head{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ava{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 16px var(--display);flex:none}
+.tg-head b{display:block;font-size:15px;line-height:1.2}
+.tg-head small{color:#2FA86B;font-size:13px;font-weight:600}
+.tg-body{padding:18px;background:var(--tg);display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;font-size:15px;line-height:1.5;padding:11px 15px;opacity:0;animation:in .5s ease forwards}
+.msg.me{align-self:flex-end;background:var(--mine);border-radius:18px 18px 6px 18px}
+.msg.me small{display:block;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.voice{display:flex;align-items:center;gap:10px}
+.voice .play{width:32px;height:32px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none}
+.voice .play::after{content:"";border-left:9px solid var(--accent-ink);border-block:6px solid transparent;margin-left:3px}
+.wave{display:flex;align-items:center;gap:2px;height:24px}
+.wave i{width:3px;border-radius:2px;background:var(--ink);opacity:.45}
+.voice time{font-size:12px;color:var(--muted);font-weight:600}
+.m1{animation-delay:.3s}.m2{animation-delay:.9s}
+.reply{position:relative;align-self:flex-start;max-width:94%;background:var(--surface);border-radius:18px 18px 18px 6px;padding:15px 17px;font-size:15px;line-height:1.55;opacity:0;animation:in .4s 1.6s ease forwards;min-height:52px}
+.typing{position:absolute;left:17px;top:20px;display:flex;gap:5px;animation:gone .3s 3s ease forwards}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes gone{to{opacity:0;visibility:hidden}}
+.reply p{margin:0 0 9px;opacity:0;animation:in .5s ease forwards}
+.reply p:last-of-type{margin:0}
+.reply .hl{font-weight:800}
+.reply i{font-style:normal;color:var(--accent);font-weight:700}
+.reply p:nth-of-type(1){animation-delay:3.1s}.reply p:nth-of-type(2){animation-delay:3.6s}.reply p:nth-of-type(3){animation-delay:4.1s}.reply p:nth-of-type(4){animation-delay:4.6s}
+.rx{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;opacity:0;animation:in .5s 5.1s ease forwards}
+.rx span{padding:3px 10px;border-radius:999px;background:var(--tg);font-size:13px;font-weight:700}
+.sticker{position:absolute;right:-8px;top:-14px;transform:rotate(8deg);background:var(--accent);color:var(--accent-ink);font:700 12px var(--display);padding:9px 14px;border-radius:12px;letter-spacing:.02em;box-shadow:0 12px 24px -12px var(--accent);z-index:2}
+.mock{position:relative;padding:14px 8px 0 0}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* facts */
+.facts{border-block:1px solid var(--line);background:var(--surface);position:relative}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.fact{padding:28px 22px;border-left:1px solid var(--line)}
+.fact:first-child{border-left:0;padding-left:0}
+.fact b{display:block;font:700 23px var(--display);letter-spacing:-.03em}
+.fact span{color:var(--muted);font-size:15px}
+@media(max-width:760px){.facts .wrap{grid-template-columns:1fr 1fr}.fact{padding:20px 14px;border-left:0}.fact:nth-child(even){border-left:1px solid var(--line)}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact:nth-child(odd){padding-left:0}}
+
+/* channel services */
+.rows{border-top:1px solid var(--line);counter-reset:r}
+.row{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1.35fr);gap:22px;padding:26px 0;border-bottom:1px solid var(--line);counter-increment:r;transition:padding .25s}
+.row::before{content:"0" counter(r);font:500 14px var(--display);color:var(--muted);padding-top:3px}
+.row::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.6,0,.2,1)}
+.row:hover::after{transform:scaleX(1)}
+.row:hover::before{color:var(--accent)}
+.row h3{margin:0;font:700 18px/1.35 var(--display);letter-spacing:-.02em}
+.row p{margin:0;color:var(--muted);font-size:16px}
+.row.key{background:var(--accent-soft);border-radius:16px;border-bottom-color:transparent;padding:26px 22px;margin:10px -22px}
+.row.key::before{color:var(--accent)}
+.row.key::after{display:none}
+.row.key p{color:var(--ink);opacity:.85}
+@media(max-width:620px){.row,.row.key{grid-template-columns:1fr;gap:6px}.row.key{margin:10px 0}}
+
+/* ideas: before / after */
+.ideas{background:var(--ink);color:var(--bg);border-radius:32px;margin:0 12px;padding:96px 0;position:relative;overflow:hidden}
+.ideas::before{content:"«»";position:absolute;right:-30px;top:-120px;font:700 420px/1 var(--display);color:var(--bg);opacity:.04;pointer-events:none;letter-spacing:-.1em}
+.ideas .eyebrow{color:var(--accent)}
+.ideas .sub{color:var(--bg);opacity:.72}
+.ba{display:grid;grid-template-columns:1fr 56px 1fr;align-items:stretch;margin-top:48px;position:relative}
+.pane{border-radius:22px;padding:28px}
+.pane h3{margin:0 0 18px;font:700 13px var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.pane.raw{border:1.5px dashed color-mix(in srgb,var(--bg) 35%,transparent)}
+.pane.done{background:var(--surface);color:var(--ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.pane.done h3{color:var(--accent);opacity:1}
+.pane ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.raw li{font-size:16px;display:flex;gap:12px;align-items:flex-start}
+.raw li span{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.raw li svg{width:16px;height:16px}
+.raw li em{font-style:normal}
+.raw li s{opacity:.55}
+.done li{font-size:16px;padding-left:30px;position:relative;font-weight:600}
+.done li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.done li small{display:block;font-weight:400;color:var(--muted);font-size:14.5px;margin-top:2px}
+.arrow{display:grid;place-items:center}
+.arrow span{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.arrow svg{width:20px;height:20px}
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;padding-top:36px;border-top:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}
+.principles h4{margin:0 0 6px;font:700 17px var(--display);letter-spacing:-.02em}
+.principles p{margin:0;opacity:.7;font-size:15.5px}
+@media(max-width:860px){
+  .ideas{margin:0;border-radius:24px;padding:68px 0}
+  .ba{grid-template-columns:1fr;gap:14px}
+  .arrow{padding:4px 0}.arrow svg{transform:rotate(90deg)}
+  .principles{grid-template-columns:1fr;gap:20px}
+}
+
+/* ticker */
+.ticker{overflow:hidden;border-block:1px solid var(--line);padding:18px 0;margin-top:96px;background:var(--surface)}
+.ticker div{display:flex;width:max-content;animation:tick 38s linear infinite}
+.ticker span{font:500 clamp(18px,2.4vw,26px) var(--display);letter-spacing:-.02em;white-space:nowrap;padding-right:28px}
+.ticker span::after{content:"✦";color:var(--accent);padding-left:28px;font-size:.7em;vertical-align:.15em}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media(max-width:860px){.ticker{margin-top:68px}}
+
+/* any text work: bento */
+.texts-head{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end;margin-bottom:44px}
+.texts-head .sub{max-width:28em;margin:0}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;transition:translate .25s,border-color .25s,box-shadow .25s;position:relative}
+.tile:hover{translate:0 -4px;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:var(--shadow)}
+.tile .ic{width:40px;height:40px;border-radius:12px;background:var(--tg);display:grid;place-items:center;margin-bottom:18px;color:var(--accent)}
+.tile .ic svg{width:20px;height:20px}
+.tile h3{margin:0 0 8px;font:700 17px/1.3 var(--display);letter-spacing:-.02em}
+.tile p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.tile.ai{grid-column:span 2;grid-row:span 2;padding:32px;display:flex;flex-direction:column}
+.tile.ai h3{font-size:clamp(21px,2.4vw,27px);margin-bottom:12px}
+.tile.ai>p{font-size:16.5px;max-width:30em}
+.badge{position:absolute;top:24px;right:24px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:999px}
+.tr{margin-top:auto;padding-top:26px;display:flex;flex-direction:column;gap:10px}
+.tr div{border-radius:14px;padding:13px 16px;font-size:15px;line-height:1.45}
+.tr small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+.tr .src{background:var(--bg)}
+.tr .src small{color:var(--muted)}
+.tr .bad{background:var(--bg);color:var(--muted)}
+.tr .bad span{text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.tr .bad small{color:var(--muted)}
+.tr .good{background:var(--ink);color:var(--bg)}
+.tr .good small{color:var(--accent)}
+.tile.more{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.tile.more p{color:inherit;opacity:.9}
+.tile.more .go{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.tile.more .go svg{width:18px;height:18px;transition:transform .25s}
+.tile.more:hover .go svg{transform:translateX(5px)}
+@media(max-width:980px){.bento{grid-template-columns:repeat(2,1fr)}.texts-head{grid-template-columns:1fr;gap:16px}}
+@media(max-width:560px){.bento{grid-template-columns:1fr}.tile.ai{grid-column:auto;grid-row:auto;padding:26px}.badge{position:static;display:inline-block;margin-bottom:14px;align-self:flex-start}}
+
+/* channel types */
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.case{padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--surface);transition:translate .25s}
+.case:hover{translate:0 -3px}
+.case.wide{grid-column:1/-1;background:var(--tg);border-color:transparent}
+.case h3{margin:0 0 8px;font:700 18px/1.3 var(--display);letter-spacing:-.02em}
+.case p{margin:0;color:var(--muted);font-size:16px}
+.case.wide p{color:var(--ink);opacity:.8}
+@media(max-width:620px){.cases{grid-template-columns:1fr}}
+
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s;margin-top:40px}
+.step{position:relative;padding:28px 24px;border-radius:20px;background:var(--surface);border:1px solid var(--line);counter-increment:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--ink);color:var(--bg);font:700 15px var(--display);margin-bottom:20px}
+.step:not(:last-child)::after{content:"";position:absolute;top:47px;right:-14px;width:14px;height:2px;background:var(--line)}
+.step h3{margin:0 0 8px;font:700 17px/1.3 var(--display);letter-spacing:-.02em}
+.step p{margin:0;color:var(--muted);font-size:15.5px}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.step::after{display:none}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* timeline */
+.tl{border-left:2px solid var(--line);margin:0;padding:0 0 0 30px;list-style:none}
+.tl li{position:relative;padding-bottom:40px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-39px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.tl li:last-child::before{background:var(--accent)}
+.tl small{display:block;color:var(--accent);font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.tl h3{margin:0 0 6px;font:700 20px/1.3 var(--display);letter-spacing:-.02em}
+.tl p{margin:0;color:var(--muted)}
+
+/* contact */
+.contact{position:relative;overflow:hidden;background:var(--ink);color:var(--bg);border-radius:32px;padding:clamp(36px,6vw,72px);margin-bottom:64px;display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}
+.contact::before{content:"";position:absolute;width:420px;height:420px;right:-120px;top:-160px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--bg) 14%,transparent);box-shadow:0 0 0 60px color-mix(in srgb,var(--bg) 3%,transparent),0 0 0 120px color-mix(in srgb,var(--bg) 2%,transparent)}
+.contact h2{font-size:clamp(28px,4.6vw,48px);margin-bottom:18px;position:relative}
+.contact p{margin:0;opacity:.75;max-width:30em;position:relative}
+.contact .side{position:relative;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.contact .btn{font-size:17px;padding:16px 28px}
+.contact .side small{opacity:.6;font-size:14px}
+@media(max-width:860px){.contact{grid-template-columns:1fr;gap:28px;border-radius:24px}}
+footer{border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{text-decoration:none;font-weight:600}
+footer a:hover{color:var(--accent)}
+
+/* scroll reveal (only when JS is on) */
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),translate .25s,border-color .25s,box-shadow .25s}
+.js .rv.on{opacity:1;transform:none}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .msg,.reply,.reply p,.rx{opacity:1}
+  .typing{display:none}
+  .js .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top"><i>B</i>Bismarck<span>Code</span></a>
+    <nav aria-label="Разделы">
+      <a href="#services">Каналы</a>
+      <a href="#ideas">По вашим идеям</a>
+      <a href="#texts">Любые тексты</a>
+      <a href="#process">Как работаю</a>
+      <a href="#path">Опыт</a>
+    </nav>
+    <div class="tools">
+      <button class="theme" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+      <a class="btn" href="https://t.me/emminovv">Написать</a>
+    </div>
+  </div>
+  <nav class="mnav" aria-label="Разделы">
+    <a href="#services">Каналы</a>
+    <a href="#ideas">По вашим идеям</a>
+    <a href="#texts">Любые тексты</a>
+    <a href="#process">Как работаю</a>
+    <a href="#path">Опыт</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero-bg">
+    <div class="wrap hero">
+      <div>
+        <span class="tag"><b></b>Копирайтер и редактор Telegram-каналов · 5 лет практики</span>
+        <h1>Ваша идея. <span class="mark">Мой текст.</span> Пост, который дочитают.</h1>
+        <p class="lead">Я BismarckCode. Работаю с Telegram-каналами: <strong>пишу посты по вашим идеям</strong> и в вашей интонации, веду каналы целиком. А ещё беру <strong>любую работу с текстом</strong>, от редактуры до перевода с помощью ИИ.</p>
+        <div class="cta">
+          <a class="btn" href="https://t.me/emminovv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.6 2.9 11.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.5 14.4l-.4 4.1-1.4-4.5 10.6-6.7-8.8 7.1Z"/></svg>Обсудить задачу</a>
+          <a class="btn ghost" href="#texts">Что я делаю</a>
+        </div>
+        <ul class="chips" aria-label="Чем занимаюсь">
+          <li>Посты по вашим идеям</li><li>Ведение каналов</li><li>Перевод с ИИ</li><li>Редактура</li><li>Статьи</li>
+        </ul>
+      </div>
+
+      <div class="mock">
+        <span class="sticker">идея → пост</span>
+        <div class="tg" aria-label="Пример: вы присылаете идею, я возвращаю готовый пост">
+          <div class="tg-head">
+            <div class="ava">B</div>
+            <div><b>BismarckCode</b><small>в сети</small></div>
+          </div>
+          <div class="tg-body">
+            <div class="msg me m1">
+              <div class="voice">
+                <span class="play" aria-hidden="true"></span>
+                <span class="wave" aria-hidden="true"><i style="height:30%"></i><i style="height:60%"></i><i style="height:90%"></i><i style="height:50%"></i><i style="height:75%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:85%"></i><i style="height:30%"></i><i style="height:60%"></i><i style="height:40%"></i><i style="height:20%"></i></span>
+                <time>3:42</time>
+              </div>
+            </div>
+            <div class="msg me m2"><small>Вы</small>Короче, идея: клиенты бросали корзину на оплате, мы убрали регистрацию, и стало лучше. Сделай из этого пост?</div>
+            <div class="reply">
+              <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
+              <p class="hl">Корзину бросают не из-за цены.</p>
+              <p>Каждый третий покупатель уходил на шаге «Создайте аккаунт». Мы убрали этот шаг, и оплат стало заметно больше.</p>
+              <p>Вывод простой: каждое лишнее поле в форме стоит вам клиентов.</p>
+              <p><i>Идея ваша. Текст мой.</i></p>
+              <div class="rx"><span>🔥 48</span><span>👍 31</span><span>💡 17</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="facts">
+    <div class="wrap">
+      <div class="fact"><b>5 лет</b><span>в копирайтинге</span></div>
+      <div class="fact"><b>Ваши идеи</b><span>пишу вашим голосом</span></div>
+      <div class="fact"><b>Любой текст</b><span>от поста до перевода</span></div>
+      <div class="fact"><b>Живой язык</b><span>без канцелярита и воды</span></div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap split">
+      <div class="rv">
+        <span class="eyebrow">01 · Telegram</span>
+        <h2>Работаю с <em>каналами</em></h2>
+        <p class="sub">Подключаюсь на любом этапе: помочь с парой постов или взять канал целиком.</p>
+      </div>
+      <div class="rows rv">
+        <div class="row key"><h3>Тексты по вашим идеям</h3><p>Вы знаете, о чём хотите сказать. Я превращаю голосовое, тезисы или поток мыслей в готовый пост, сохраняя вашу интонацию.</p></div>
+        <div class="row"><h3>Ведение Telegram-каналов</h3><p>Контент-план, написание, оформление и публикация. Канал выходит регулярно и звучит одним голосом.</p></div>
+        <div class="row"><h3>Запуск канала с нуля</h3><p>Позиционирование, название, описание, рубрикатор и первые посты, которые задают тон.</p></div>
+        <div class="row"><h3>Редактура постов</h3><p>Вы пишете сами, я довожу до ума: убираю воду, чиню структуру, усиливаю первую строку.</p></div>
+        <div class="row"><h3>Контент-стратегия</h3><p>Тон голоса, темы, частота публикаций и понятная логика того, что и зачем выходит.</p></div>
+        <div class="row"><h3>Рекламные посты и интеграции</h3><p>Тексты для посевов и рекламы в других каналах, которые читаются как пост, а не как баннер.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ideas" id="ideas">
+    <div class="wrap">
+      <div class="rv">
+        <span class="eyebrow">02 · По вашим идеям</span>
+        <h2>Идея остаётся вашей. <em>Слова</em> беру на себя.</h2>
+        <p class="sub">Не нужно садиться и писать. Расскажите, как получится, а я соберу из этого текст, который звучит как вы в лучший день.</p>
+      </div>
+
+      <div class="ba rv">
+        <div class="pane raw">
+          <h3>Что вы присылаете</h3>
+          <ul>
+            <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>Голосовое на шесть минут</li>
+            <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Три тезиса в заметках</li>
+            <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>Ссылку и «хочу так же, но про нас»</li>
+            <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 5 5 3-3 5 5"/></svg></span>Скриншот переписки с клиентом</li>
+            <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><em><s>Готовый текст</s> Просто тему и дедлайн</em></li>
+          </ul>
+        </div>
+        <div class="arrow" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        <div class="pane done">
+          <h3>Что получаете</h3>
+          <ul>
+            <li>Готовый пост в вашей интонации<small>Читатель не заметит, что писали не вы.</small></li>
+            <li>Первую строку, которая цепляет<small>Пост открывают, а не пролистывают.</small></li>
+            <li>Оформление под Telegram<small>Абзацы, акценты и ссылки на своих местах.</small></li>
+            <li>Правки по вашим комментариям<small>Дорабатываем, пока текст не станет вашим.</small></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="principles rv">
+        <div><h4>Ваш голос, не мой</h4><p>Подстраиваюсь под манеру автора: словечки, ритм, степень серьёзности.</p></div>
+        <div><h4>Смысл не теряется</h4><p>Ничего не придумываю за вас. Уточняю, если в идее чего-то не хватает.</p></div>
+        <div><h4>Без воды</h4><p>Одна мысль на пост, конкретика вместо общих слов, понятный финал.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div>
+      <span>посты для каналов</span><span>переводы с ИИ</span><span>редактура</span><span>рерайт</span><span>лонгриды</span><span>сценарии</span><span>тексты для сайтов</span><span>контент-планы</span><span>корректура</span>
+      <span>посты для каналов</span><span>переводы с ИИ</span><span>редактура</span><span>рерайт</span><span>лонгриды</span><span>сценарии</span><span>тексты для сайтов</span><span>контент-планы</span><span>корректура</span>
+    </div>
+  </div>
+
+  <section id="texts">
+    <div class="wrap">
+      <div class="texts-head rv">
+        <div>
+          <span class="eyebrow">03 · Любые тексты</span>
+          <h2>Беру <em>любую</em> работу, связанную с текстом</h2>
+        </div>
+        <p class="sub">Telegram — основная площадка, но не единственная. Если в задаче есть слова, скорее всего, я с ней помогу.</p>
+      </div>
+
+      <div class="bento">
+        <article class="tile ai rv">
+          <span class="badge">ИИ + человек</span>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3.5-3.3 6.3-6.5 8M13 21l4-10 4 10M14.5 17.5h5"/></svg></div>
+          <h3>Перевод с помощью ИИ</h3>
+          <p>Перевожу с помощью ИИ-инструментов и вычитываю вручную. Слежу, чтобы смысл, термины и интонация остались на месте, а текст не звучал как машинный.</p>
+          <div class="tr" aria-label="Пример перевода">
+            <div class="src"><small>Оригинал</small>We're thrilled to announce our brand-new feature!</div>
+            <div class="bad"><small>Дословно</small><span>Мы взволнованы объявить о нашей совершенно новой функции!</span></div>
+            <div class="good"><small>После вычитки</small>Встречайте новую функцию. Рассказываем, что она умеет.</div>
+          </div>
+        </article>
+        <article class="tile rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+          <h3>Редактура и корректура</h3>
+          <p>Структура, логика, стиль, опечатки и пунктуация.</p>
+        </article>
+        <article class="tile rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></div>
+          <h3>Рерайт и адаптация</h3>
+          <p>Пересказываю своими словами и адаптирую под площадку и аудиторию.</p>
+        </article>
+        <article class="tile rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+          <h3>Продающие тексты</h3>
+          <p>Лендинги, рассылки, офферы и рекламные объявления.</p>
+        </article>
+        <article class="tile rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
+          <h3>Статьи и лонгриды</h3>
+          <p>Превращаю экспертизу в текст, который сохраняют и пересылают.</p>
+        </article>
+        <article class="tile rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></div>
+          <h3>Тексты для сайтов</h3>
+          <p>Главные страницы, описания услуг и карточки товаров.</p>
+        </article>
+        <article class="tile rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></div>
+          <h3>Сценарии для видео</h3>
+          <p>Ролики, рилсы и подкасты: структура, подводки, реплики.</p>
+        </article>
+        <article class="tile rv">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg></div>
+          <h3>Расшифровка и конспекты</h3>
+          <p>Из аудио и видео в аккуратный текст, выжимку или пост.</p>
+        </article>
+        <a class="tile more rv" href="https://t.me/emminovv">
+          <div>
+            <h3>Нет вашей задачи?</h3>
+            <p>Письма, резюме, презентации, описания. Напишите, и обсудим.</p>
+          </div>
+          <span class="go">Написать в Telegram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="channels" style="padding-top:0">
+    <div class="wrap split">
+      <div class="rv">
+        <span class="eyebrow">04 · Форматы</span>
+        <h2>С какими каналами работаю</h2>
+        <p class="sub">У каждого формата свой голос и своя задача.</p>
+      </div>
+      <div class="cases">
+        <div class="case wide rv"><h3>Экспертные каналы</h3><p>Врачи, юристы, финансисты, разработчики. Перевожу профессиональный язык на человеческий и строю доверие через пользу, а не через громкие слова.</p></div>
+        <div class="case rv"><h3>Каналы бизнеса</h3><p>Новости, кейсы и офферы без навязчивости. Подписчик понимает, чем вы полезны, ещё до разговора с менеджером.</p></div>
+        <div class="case rv"><h3>Личные бренды</h3><p>Нахожу интонацию автора и сохраняю её в каждом посте, чтобы канал звучал как человек, а не как рассылка.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" style="padding-top:0">
+    <div class="wrap">
+      <div class="rv">
+        <span class="eyebrow">05 · Процесс</span>
+        <h2>Как я работаю</h2>
+      </div>
+      <div class="steps">
+        <div class="step rv"><h3>Идея или задача</h3><p>Присылаете, как удобно: голосовое, тезисы, ссылку или готовый текст на правку.</p></div>
+        <div class="step rv"><h3>Уточнение</h3><p>Задаю пару вопросов про аудиторию, цель и тон, договариваемся о сроках.</p></div>
+        <div class="step rv"><h3>Текст</h3><p>Пишу, редактирую или перевожу и присылаю результат в оговорённый срок.</p></div>
+        <div class="step rv"><h3>Правки и публикация</h3><p>Дорабатываем по комментариям. Для каналов могу опубликовать сам.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="path" style="padding-top:0">
+    <div class="wrap split">
+      <div class="rv">
+        <span class="eyebrow">06 · Опыт</span>
+        <h2>Пять лет в тексте</h2>
+        <p class="sub">Как копирайтинг стал профессией, а Telegram основным инструментом.</p>
+      </div>
+      <ol class="tl rv">
+        <li><small>Год 1</small><h3>Учусь писать для живых людей</h3><p>Первые заказы: посты, описания, статьи. Учусь слышать читателя и убирать лишнее.</p></li>
+        <li><small>Годы 2–3</small><h3>Telegram становится основной площадкой</h3><p>Веду каналы, выстраиваю рубрикатор и регулярность, учусь писать коротко и по делу.</p></li>
+        <li><small>Годы 4–5</small><h3>Работаю системно и шире</h3><p>Запускаю каналы с нуля, пишу по идеям авторов, беру переводы с ИИ и любые текстовые задачи от идеи до результата.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="contact rv" id="contact">
+      <div>
+        <h2>Есть идея для поста или задача с текстом?</h2>
+        <p>Пишите в Telegram: расскажите, что нужно, и я предложу, как это сделать, в какие сроки и в каком формате.</p>
+      </div>
+      <div class="side">
+        <a class="btn" href="https://t.me/emminovv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.6 2.9 11.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.5 14.4l-.4 4.1-1.4-4.5 10.6-6.7-8.8 7.1Z"/></svg>@emminovv в Telegram</a>
+        <small>Можно сразу голосовым, разберусь.</small>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>BismarckCode · тексты для Telegram-каналов и не только</span><a href="https://t.me/emminovv">Telegram: @emminovv</a></div>
+</footer>
+
+<script>
+(function(){
+  var r=document.documentElement,b=document.getElementById('theme');
+  b.addEventListener('click',function(){
+    var dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.dataset.theme=dark?'light':'dark';
+  });
+
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        var sib=en.target.parentElement.querySelectorAll(':scope > .rv');
+        var i=Array.prototype.indexOf.call(sib,en.target);
+        en.target.style.transitionDelay=Math.min(i,6)*70+'ms';
+        en.target.classList.add('on');io.unobserve(en.target);
+        (function(t){setTimeout(function(){t.style.transitionDelay=''},1300)})(en.target);
+      }
+    });
+  },{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>
